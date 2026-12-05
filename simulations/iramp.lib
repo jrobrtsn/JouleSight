@@ -1,0 +1,6 @@
+* Load current: log ramp 1uA -> 6A (0-100ms), hold (100-110ms), back down (110-210ms)
+* Pin OUT: current flows from ground INTO this node. Output rolls off near 5 V.
+.SUBCKT IRAMP OUT
+VT T 0 PWL(0 0 100m 1 110m 1 210m 0)
+B1 0 OUT I = 1u*exp(15.607*V(T))*0.5*(1-tanh(5*(V(OUT)-5)))
+.ENDS IRAMP

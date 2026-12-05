@@ -1,0 +1,8 @@
+* Simplified switch for logic checking only
+* Smooth bypass switch, replaces one back-to-back FET pair. Pins: A B CTL
+* CTL is relative to node 0: above 0 V = on. Ron = 0 mOhm, Roff = 1 GOhm
+.SUBCKT BYPSW A B CTL
+R1 CTL C 1k
+C1 C 0 1n
+B1 A B I = V(A,B)*exp(-20.72 + 25.33*0.5*(1+tanh(3*V(C))))
+.ENDS BYPSW

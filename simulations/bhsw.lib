@@ -1,0 +1,45 @@
+* Simplified behavioural models for logic checking only (not vendor models)
+* Comparator, push-pull. Pins: INP INN VCC VEE OUT
+.SUBCKT CMP231 INP INN VCC VEE OUT
+RIP INP VEE 1G
+RIN INN VEE 1G
+B1 X VEE V = V(VCC,VEE)*0.5*(1+tanh(2000*V(INP,INN)))
+R1 X Y 1k
+C1 Y VEE 50p
+B2 Z VEE V = V(Y,VEE)
+RO Z OUT 50
+.ENDS CMP231
+
+* NOR SR latch. Pins: S R Q QB VDD VSS
+.SUBCKT SRLATCH6 S R Q QB VDD VSS
+MP1 n1 R  VDD VDD SRPMOS W=20u L=1u
+MP2 Q  QB n1  VDD SRPMOS W=20u L=1u
+MN1 Q  R  VSS VSS SRNMOS W=5u L=1u
+MN2 Q  QB VSS VSS SRNMOS W=5u L=1u
+MP3 n2 S  VDD VDD SRPMOS W=20u L=1u
+MP4 QB Q  n2  VDD SRPMOS W=20u L=1u
+MN3 QB S  VSS VSS SRNMOS W=5u L=1u
+MN4 QB Q  VSS VSS SRNMOS W=5u L=1u
+CQ  Q  VSS 10p
+CQB QB VSS 10p
+.NODESET V(Q)=-2.4 V(QB)=2.4
+.MODEL SRNMOS NMOS (LEVEL=1 VTO=1  KP=50u LAMBDA=0.02)
+.MODEL SRPMOS PMOS (LEVEL=1 VTO=-1 KP=20u LAMBDA=0.02)
+.ENDS SRLATCH6
+
+* 2-input AND. Pins: A B Y VCC VEE
+.SUBCKT AND2B A B Y VCC VEE
+RA A VEE 1G
+RB B VEE 1G
+B1 X VEE V = V(VCC,VEE)*0.25*(1+tanh(20*(V(A,VEE)-V(VCC,VEE)/2)))*(1+tanh(20*(V(B,VEE)-V(VCC,VEE)/2)))
+R1 X Y 100
+C1 Y VEE 20p
+.ENDS AND2B
+
+* Smooth bypass switch, replaces one back-to-back FET pair. Pins: A B CTL
+* CTL is relative to node 0: above 0 V = on. Ron = 10 mOhm, Roff = 1 GOhm
+.SUBCKT BYPSW A B CTL
+R1 CTL C 1k
+C1 C 0 1n
+B1 A B I = V(A,B)*exp(-20.72 + 25.33*0.5*(1+tanh(3*V(C))))
+.ENDS BYPSW

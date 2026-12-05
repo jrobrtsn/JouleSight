@@ -1,0 +1,18 @@
+* CMOS NOR SR latch (active-high S and R), for DC analysis
+* Pins: S R Q QB VDD   (ground is global node 0)
+.SUBCKT SRLATCH S R Q QB VDD
+* NOR1: inputs R, QB -> Q
+MP1 n1 R  VDD VDD SRPMOS W=20u L=1u
+MP2 Q  QB n1  VDD SRPMOS W=20u L=1u
+MN1 Q  R  0   0   SRNMOS W=5u  L=1u
+MN2 Q  QB 0   0   SRNMOS W=5u  L=1u
+* NOR2: inputs S, Q -> QB
+MP3 n2 S  VDD VDD SRPMOS W=20u L=1u
+MP4 QB Q  n2  VDD SRPMOS W=20u L=1u
+MN3 QB S  0   0   SRNMOS W=5u  L=1u
+MN4 QB Q  0   0   SRNMOS W=5u  L=1u
+* DC initial guess: start with Q=0, QB=1 (avoids the metastable solution)
+.NODESET V(Q)=0 V(QB)=5
+.MODEL SRNMOS NMOS (LEVEL=1 VTO=1  KP=50u LAMBDA=0.02)
+.MODEL SRPMOS PMOS (LEVEL=1 VTO=-1 KP=20u LAMBDA=0.02)
+.ENDS SRLATCH

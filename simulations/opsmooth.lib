@@ -1,0 +1,9 @@
+* Smooth op amp for logic checking. Pins: INP INN OUT
+* Gain 10000, soft clip at +/-2.4 V (relative to node 0), 1 us lag
+.SUBCKT OPSMOOTH INP INN OUT
+B1 X 0 V = 2.4*tanh(10000*V(INP,INN)/2.4)
+R1 X Y 10k
+C1 Y 0 1n
+E1 Z 0 Y 0 1
+RO Z OUT 10
+.ENDS OPSMOOTH
